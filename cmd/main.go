@@ -9,6 +9,7 @@ import (
 
 	_ "github.com/lib/pq"
 
+	"library-api/internal/books"
 	"library-api/internal/config"
 	"library-api/internal/readers"
 )
@@ -36,16 +37,22 @@ func main() {
 
 	log.Println("Connected to PostgreSQL")
 
-	// Создаём storage → service → handler
+	// Создаём storage → service → handler для READER
 	readerStorage := readers.NewSQLStorage(db)
 	readerService := readers.NewService(readerStorage)
 	readerHandler := readers.NewHandler(readerService)
+
+	// Создаём storage → service → handler Для BOOK
+	booksStorage := books.NewSQLStorage(db)
+	booksService := books.NewService(booksStorage)
+	booksHandler := books.NewHandler(booksService)
 
 	// Инициализируем Gin
 	r := gin.Default()
 
 	// Регистрируем маршруты
 	readerHandler.RegisterRoutes(r)
+	booksHandler.RegisterRoutes(r)
 
 	// Запускаем сервер
 	addr := ":" + cfg.App.Port
