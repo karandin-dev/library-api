@@ -11,6 +11,7 @@ import (
 
 	"library-api/internal/books"
 	"library-api/internal/config"
+	"library-api/internal/loans"
 	"library-api/internal/readers"
 )
 
@@ -37,22 +38,27 @@ func main() {
 
 	log.Println("Connected to PostgreSQL")
 
-	// Создаём storage → service → handler для READER
+	// Создаём storage → service → handler для READERS
 	readerStorage := readers.NewSQLStorage(db)
 	readerService := readers.NewService(readerStorage)
 	readerHandler := readers.NewHandler(readerService)
 
-	// Создаём storage → service → handler Для BOOK
+	// Создаём storage → service → handler Для BOOKS
 	booksStorage := books.NewSQLStorage(db)
 	booksService := books.NewService(booksStorage)
 	booksHandler := books.NewHandler(booksService)
 
+	// Создаём storage → service → handler Для LOANS
+	loansStorage := loans.NewSQLStorage(db)
+	loansService := loans.NewService(loansStorage, readerService, booksService)
+	loansHandler := loans.NewHandler(loansService)
 	// Инициализируем Gin
 	r := gin.Default()
 
 	// Регистрируем маршруты
 	readerHandler.RegisterRoutes(r)
 	booksHandler.RegisterRoutes(r)
+	loansHandler.RegisterRoutes(r)
 
 	// Запускаем сервер
 	addr := ":" + cfg.App.Port
