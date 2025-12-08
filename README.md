@@ -1,6 +1,6 @@
 # Library API
 
-Небольшой учебный backend-сервис на Go для управления библиотекой.  
+Учебный backend-сервис на Go для управления библиотекой.  
 API позволяет работать с читателями и книгами: создавать, получать, обновлять и удалять записи.
 
 Стек:
@@ -18,7 +18,8 @@ API позволяет работать с читателями и книгам�
 
 В корне проекта создайте файл:
 
-```APP_PORT=8080
+```
+APP_PORT=8080
 
 DB_HOST=localhost
 DB_PORT=5432
@@ -30,7 +31,8 @@ SSL_MODE=disable
 
 **Создание таблицы**
 
-```sql
+```
+sql
 CREATE TABLE readers (
     id SERIAL PRIMARY KEY,
     first_name TEXT NOT NULL,
@@ -51,27 +53,31 @@ CREATE TABLE books (
 );
 ```
 
-# API — Books
+# Books
 ➤ Создать книгу
 
+```
 POST /books/
-
-```{
+{
   "title": "The Lord of the Rings",
   "author": "J. R. R. Tolkien",
   "year": 1954,
   "genre": "Fantasy",
   "copies": 3
-}```
-
+}
+```
 ➤ Получить все книги
 
-GET /books/
 
+```
+GET /books/
+```
 ➤ Получить книгу
 
-```GET /books/{id}
 ```
+GET /books/{id}
+```
+
 ➤ Обновить книгу
 ```
 PATCH /books/{id}
@@ -82,13 +88,16 @@ PATCH /books/{id}
 }
 ```
 ➤ Удалить книгу
+
 ```
 DELETE /books/{id}
 ```
-👤 API — Readers
+
+# Readers
 ➤ Создать читателя
 
-```POST /readers/
+```
+POST /readers/
 
 {
   "first_name": "Alex",
@@ -97,15 +106,19 @@ DELETE /books/{id}
   "birthdate": "1995-04-12"
 }
 ```
+
 ➤ Получить всех читателей
+
 ```
 GET /readers/
 ```
 ➤ Получить читателя
+
 ```
 GET /readers/{id}
 ```
 ➤ Обновить
+
 ```
 PATCH /readers/{id}
 
@@ -117,6 +130,32 @@ PATCH /readers/{id}
 ```
 DELETE /readers/{id}
 ```
+# Loans
+
+➤ Выдать книгу
+
+```
+POST /loans
+{
+  "reader_id": 1,
+  "book_id": 3
+}
+```
+➤ Вернуть книгу
+```
+PATCH /loans/:id/return
+```
+
+➤ История выдач конкретного читателя
+```
+GET /loans/reader/:id
+```
+
+➤ История выдачи конкретной книги
+```
+GET /loans/book/:id
+```
+
 # Архитектура проекта
 ```internal/
     readers/
@@ -125,6 +164,11 @@ DELETE /readers/{id}
         service.go
         handler.go
     books/
+        model.go
+        storage.go
+        service.go
+        handler.go
+    loans/
         model.go
         storage.go
         service.go
@@ -140,14 +184,14 @@ Storage — PostgreSQL (sqlx)
 
 # Планы развития проекта
 
--Добавить систему выдачи книг (loans)
+✔ Добавил систему выдачи книг (loans) - 8.12.2025
 
--Добавить Docker и docker-compose
+- Добавить Docker и docker-compose
 
--Добавить middleware (логирование)
+- Добавить middleware (логирование)
 
--Написать юнит-тесты
+- Написать юнит-тесты
 
--Добавить аутентификацию JWT
+- Добавить аутентификацию JWT
 
 
